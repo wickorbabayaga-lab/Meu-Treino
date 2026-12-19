@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07140e">
+<meta name="description" content="Seu aplicativo pessoal de treinos.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Meu Treino</title>
+<style>
+:root{color-scheme:dark;--bg:#07110c;--panel:#101d15;--panel2:#17271d;--line:#294533;--green:#20d879;--muted:#9aafa1;--text:#f2f7f3;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0a1b11,#060b08 55%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 12px;max-width:850px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:21px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--green)}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{max-width:850px;margin:auto;padding:8px 16px 90px}.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 16px}
+button,.tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:11px 14px;border-radius:12px;font-weight:650;cursor:pointer}
+button:active{transform:scale(.98)}button.primary,.tab.active{background:var(--green);color:#042010;border-color:var(--green)}
+.tab{white-space:nowrap}.view{display:none}.view.active{display:block}
+.card{background:rgba(16,29,21,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}
+h1{font-size:25px;margin:4px 0 6px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--panel2);border-radius:13px;padding:13px}.stat strong{font-size:25px;color:var(--green);display:block}
+.progress{height:8px;background:#26372c;border-radius:20px;overflow:hidden;margin:12px 0}.progress i{height:100%;display:block;background:var(--green);width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.day{padding:12px 0;border-bottom:1px solid #26372c}.day:last-child{border:0}
+.badge{font-size:11px;padding:5px 9px;border-radius:20px;background:#20382a;color:#b5f5ce}
+.exercise{padding:13px 0;border-bottom:1px solid #26372c}.exercise:last-child{border:0}
+.checkline{display:flex;align-items:flex-start;gap:10px}.checkline input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);margin-top:1px}
+.exercise-name{font-weight:700}.exercise-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.fields{display:flex;gap:8px;margin:10px 0 0 30px;flex-wrap:wrap}.fields label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+input,textarea,select{background:#09130d;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;min-width:0}
+.fields input{width:76px;padding:7px}.formrow{display:flex;gap:8px;flex-wrap:wrap}.formrow input{flex:1;min-width:120px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+button.secondary{background:#17271d}button.danger{color:#ffaaaa;border-color:#684040}
+.timer{font-size:42px;font-weight:800;text-align:center;color:var(--green);padding:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #26372c}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.water-slot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #26372c}
+.water-slot:last-child{border:0}.water-slot small{display:block;color:var(--muted);margin-top:3px}
+.water-slot.done{opacity:.65}.water-slot.done strong{text-decoration:line-through}
+.inline-input{width:100%;max-width:150px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(min-width:650px){main{padding-left:24px;padding-right:24px}.exercise{padding:15px 4px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">MEU <span>TREINO</span></div><div class="sub">Seu ritmo. Sua evolução.</div></div><span class="badge">Pessoal</span></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-view="inicio">Início</button>
+<button class="tab" data-view="treino">Treino</button>
+<button class="tab" data-view="historico">Histórico</button>
+<button class="tab" data-view="progresso">Progresso</button>
+<button class="tab" data-view="agua">Água</button>
+</nav>
+
+<section id="inicio" class="view active">
+<div class="card">
+<div class="small" id="todayLabel"></div><h1 id="welcome">Vamos treinar?</h1>
+<p class="muted" id="todayPlan">Confira seu treino programado.</p>
+<div class="actions"><button class="primary" id="goWorkout">Abrir treino de hoje</button></div>
+</div>
+<div class="grid">
+<div class="stat"><strong id="weekCount">0/4</strong><span class="small">Treinos nesta semana</span></div>
+<div class="stat"><strong id="weightValue">—</strong><span class="small">Peso mais recente</span></div>
+</div>
+<div class="card"><div class="row"><h2>Semana</h2><span class="small" id="weekPercent">0%</span></div><div class="progress"><i id="weekBar"></i></div><div id="weekDays"></div></div>
+<div class="card"><h2>Divisão semanal</h2><div class="note">Segunda: A · Terça: B · Quarta: descanso · Quinta: A · Sexta: B · Sábado e domingo: descanso.</div></div>
+</section>
+
+<section id="treino" class="view">
+<div class="row"><div><h1 id="workoutTitle">Treino A</h1><div class="small">3 séries · 15 a 20 repetições · 30 a 40 s de intervalo</div></div>
+<select id="workoutSelect" aria-label="Escolher treino"><option value="A">Treino A</option><option value="B">Treino B</option></select></div>
+<div class="card">
+<div class="row"><h2>Preparação</h2><span class="badge">Aquecimento</span></div>
+<div id="warmup"></div>
+</div>
+<div class="card"><div class="row"><h2>Exercícios</h2><span class="small" id="exerciseProgress">0 concluídos</span></div><div class="progress"><i id="exerciseBar"></i></div><div id="exerciseList"></div>
+<div class="actions"><button class="secondary" id="finishWorkout">Finalizar treino</button><button class="secondary" id="resetWorkout">Limpar marcações</button></div>
+<p class="note">Registre a carga realmente utilizada. Se não souber a carga, deixe em branco. Priorize a execução correta.</p>
+</div>
+<div class="card"><h2>Descanso entre séries</h2><div class="timer" id="timer">00:40</div><div class="actions"><button class="primary" id="startTimer">Iniciar 40 s</button><button class="secondary" id="stopTimer">Parar</button><button class="secondary" id="resetTimer">Zerar</button></div></div>
+</section>
+
+<section id="historico" class="view">
+<h1>Histórico</h1><p class="muted">Treinos finalizados neste aparelho.</p>
+<div class="card" id="historyList"><p class="note">Nenhum treino registrado ainda.</p></div>
+</section>
+
+<section id="progresso" class="view">
+<h1>Progresso</h1><p class="muted">Acompanhe seu peso ao longo do tempo.</p>
+<div class="card"><h2>Registrar peso</h2><div class="formrow"><input id="weightInput" type="number" min="1" max="500" step=".1" placeholder="Peso em kg"><input id="weightDate" type="date"></div><div class="actions"><button class="primary" id="saveWeight">Salvar peso</button></div></div>
+<div class="card"><h2>Registros</h2><div id="weightList"><p class="note">Nenhum peso registrado ainda.</p></div></div>
+<div class="card"><h2>Backup</h2><p class="note">Exporte seus dados para guardar uma cópia. Para recuperar, importe um arquivo de backup deste aplicativo.</p><div class="actions"><button class="secondary" id="exportData">Exportar backup</button><label class="tab" style="display:inline-flex;align-items:center">Importar backup<input id="importData" type="file" accept="application/json" hidden></label></div></div>
+</section>
+
+<section id="agua" class="view">
+<h1>Hidratação</h1><p class="muted">Organize lembretes de água ao longo do seu período acordado.</p>
+<div class="card">
+<h2>Configurar horários</h2>
+<div class="formrow">
+<label class="small" style="flex:1">Meta diária (ml)<input id="waterTarget" class="inline-input" type="number" min="500" max="6000" step="100" value="3100"></label>
+<label class="small" style="flex:1">Hora que costuma acordar<input id="wakeTime" class="inline-input" type="time" value="07:00"></label>
+<label class="small" style="flex:1">Hora que costuma dormir<input id="sleepTime" class="inline-input" type="time" value="23:00"></label>
+</div>
+<p class="note">3.100 ml é apenas a estimativa que conversamos anteriormente, não uma prescrição confirmada. Ajuste a meta conforme orientação da sua nutricionista. Não beba além do confortável para cumprir o plano.</p>
+<div class="actions"><button class="primary" id="makeWaterPlan">Montar horários</button><button class="secondary" id="enableAlerts">Ativar avisos</button></div>
+<p class="small" id="alertStatus">Avisos ainda não ativados.</p>
+</div>
+<div class="card">
+<div class="row"><h2>Plano de hoje</h2><span class="badge" id="waterTotal">0 ml / 3.100 ml</span></div>
+<div class="progress"><i id="waterBar"></i></div>
+<div class="note" id="waterHint">Os lembretes serão distribuídos entre seu horário de acordar e dormir.</div>
+<div id="waterSchedule"></div>
+<div class="actions"><button class="secondary" id="resetWater">Reiniciar marcações de hoje</button></div>
+</div>
+<div class="card"><h2>Se acordar mais tarde</h2><p class="note">Toque em “Recalcular a partir de agora”. O aplicativo redistribui somente o volume ainda não marcado pelos horários restantes. Ele não manda beber tudo de uma vez nem recomenda dobrar a quantidade perdida.</p><div class="actions"><button class="primary" id="catchUpWater">Recalcular a partir de agora</button></div></div>
+<p class="note">Limitação dos alarmes: os avisos do navegador funcionam melhor com o aplicativo aberto. O Android pode suspender lembretes quando o app está fechado ou o aparelho está em economia de bateria. Para alarmes garantidos em segundo plano, seria necessário um aplicativo Android nativo.</p>
+</section>
+
+<footer>Os dados ficam salvos neste navegador, neste aparelho.</footer>
+</main>
+<script>
+const routines={
+A:{warm:["Aquecimento: 10 min de esteira","Alongamento"],ex:[
+["Supino reto","Peito"],["Puxador frente","Costas"],["Rosca direta (barra W)","Bíceps"],["Tríceps corda","Tríceps"],["Elevação lateral","Ombros"],["Máquina flexora","Pernas"],["Máquina extensora","Pernas"],["Máquina abdutora","Pernas"],["Panturrilha máquina","Panturrilhas"],["Abdominal supra","Abdômen"]]},
+B:{warm:["Aquecimento: 10 min de esteira","Alongamento"],ex:[
+["Crucifixo inclinado","Peito"],["Remada baixa com triângulo","Costas"],["Rosca alternada (banco 45°)","Bíceps"],["Tríceps testa (barra W)","Tríceps"],["Desenvolvimento máquina","Ombros"],["Stiff","Pernas"],["Agachamento Smith","Pernas"],["Máquina abdutora","Pernas"],["Panturrilha no leg","Panturrilhas"],["Abdominal infra","Abdômen"],["Abdominal oblíquo","Abdômen"]]}
+};
+const schedule=[["Segunda","A"],["Terça","B"],["Quarta","Descanso"],["Quinta","A"],["Sexta","B"],["Sábado","Descanso"],["Domingo","Descanso"]];
+const $=id=>document.getElementById(id);
+const key="meuTreinoDados_v1";
+let data=JSON.parse(localStorage.getItem(key)||'{"sessions":[],"weights":[],"checks":{},"loads":{},"water":{}}');
+let selected="A",timerId=null,remaining=40,waterAlarmTimers=[],waterPlan=[];
+function save(){localStorage.setItem(key,JSON.stringify(data))}
+function dateKey(d=new Date()){return d.toISOString().slice(0,10)}
+function monday(d=new Date()){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+function weekSessions(){let m=monday();return data.sessions.filter(s=>new Date(s.date+"T12:00:00")>=m)}
+function todayWorkout(){return schedule[(new Date().getDay()+6)%7][1]}
+function show(view){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===view))}
+document.querySelectorAll(".tab[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+function renderHome(){
+let day=schedule[(new Date().getDay()+6)%7];$("todayLabel").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+$("todayPlan").textContent=day[1]==="Descanso"?"Hoje é dia de recuperação.":"Hoje está programado o Treino "+day[1]+".";
+$("goWorkout").textContent=day[1]==="Descanso"?"Ver treinos":"Abrir treino "+day[1];$("goWorkout").onclick=()=>{selected=day[1]==="Descanso"?"A":day[1];$("workoutSelect").value=selected;renderWorkout();show("treino")};
+let ws=weekSessions();$("weekCount").textContent=ws.length+"/4";$("weekPercent").textContent=Math.min(100,Math.round(ws.length/4*100))+"%";$("weekBar").style.width=Math.min(100,ws.length/4*100)+"%";
+let latest=data.weights.at(-1);$("weightValue").textContent=latest?latest.value.toLocaleString("pt-BR")+" kg":"—";
+$("weekDays").innerHTML=schedule.map(([d,t])=>`<div class="day row"><span>${d}</span><span class="badge">${t==="Descanso"?"Descanso":"Treino "+t}</span></div>`).join("");
+}
+function renderWorkout(){
+$("workoutTitle").textContent="Treino "+selected;
+$("warmup").innerHTML=routines[selected].warm.map(x=>`<div class="day">${x}</div>`).join("")+`<div class="day">Cardio: 5 min de esteira, bicicleta ou elíptico</div>`;
+let list=routines[selected].ex;let checked=list.filter((x,i)=>data.checks[selected+"-"+i]).length;
+$("exerciseProgress").textContent=checked+"/"+list.length+" concluídos";$("exerciseBar").style.width=(checked/list.length*100)+"%";
+$("exerciseList").innerHTML=list.map(([name,group],i)=>{let id=selected+"-"+i;return `<div class="exercise"><div class="checkline"><input type="checkbox" data-check="${id}" ${data.checks[id]?"checked":""}><div><div class="exercise-name">${name}</div><div class="exercise-meta">${group} · 3 séries · 15–20 repetições</div></div></div><div class="fields"><label>Carga (kg) <input type="number" min="0" step=".5" data-load="${id}" value="${data.loads[id]||""}" placeholder="—"></label><label>Repetições <input type="number" min="0" max="100" data-reps="${id}" placeholder="15–20"></label></div></div>`}).join("")+`<div class="day small">Cardio final: 5 min de esteira, bicicleta ou elíptico.</div>`;
+$("exerciseList").querySelectorAll("[data-check]").forEach(el=>el.addEventListener("change",e=>{data.checks[e.target.dataset.check]=e.target.checked;save();renderWorkout()}));
+$("exerciseList").querySelectorAll("[data-load]").forEach(el=>el.addEventListener("change",e=>{data.loads[e.target.dataset.load]=e.target.value;save()}));
+}
+$("workoutSelect").addEventListener("change",e=>{selected=e.target.value;renderWorkout()});
+$("finishWorkout").onclick=()=>{let count=routines[selected].ex.filter((x,i)=>data.checks[selected+"-"+i]).length;if(!count){alert("Marque pelo menos um exercício antes de finalizar.");return}let today=dateKey();if(!data.sessions.some(s=>s.date===today&&s.type===selected)){data.sessions.push({date:today,type:selected,completed:count,total:routines[selected].ex.length})}save();renderHistory();renderHome();alert("Treino registrado no histórico!")};
+$("resetWorkout").onclick=()=>{if(confirm("Limpar as marcações deste treino?")){routines[selected].ex.forEach((x,i)=>delete data.checks[selected+"-"+i]);save();renderWorkout()}};
+function renderHistory(){$("historyList").innerHTML=data.sessions.length?`<table><thead><tr><th>Data</th><th>Treino</th><th>Exercícios</th></tr></thead><tbody>${[...data.sessions].reverse().map(s=>`<tr><td>${new Date(s.date+"T12:00:00").toLocaleDateString("pt-BR")}</td><td>${s.type}</td><td>${s.completed}/${s.total}</td></tr>`).join("")}</tbody></table>`:'<p class="note">Nenhum treino registrado ainda.</p>'}
+$("weightDate").value=dateKey();
+$("saveWeight").onclick=()=>{let v=Number($("weightInput").value),d=$("weightDate").value;if(!v||v<1||!d){alert("Informe um peso e uma data válidos.");return}data.weights.push({value:v,date:d});data.weights.sort((a,b)=>a.date.localeCompare(b.date));save();$("weightInput").value="";renderWeights();renderHome()};
+function renderWeights(){$("weightList").innerHTML=data.weights.length?`<table><thead><tr><th>Data</th><th>Peso</th></tr></thead><tbody>${[...data.weights].reverse().map(w=>`<tr><td>${new Date(w.date+"T12:00:00").toLocaleDateString("pt-BR")}</td><td>${w.value.toLocaleString("pt-BR")} kg</td></tr>`).join("")}</tbody></table>`:'<p class="note">Nenhum peso registrado ainda.</p>'}
+function drawTimer(){$("timer").textContent="00:"+String(remaining).padStart(2,"0")}
+$("startTimer").onclick=()=>{if(timerId)return;timerId=setInterval(()=>{remaining--;drawTimer();if(remaining<=0){clearInterval(timerId);timerId=null;if(navigator.vibrate)navigator.vibrate([200,100,200]);alert("Descanso concluído!");remaining=40;drawTimer()}},1000)};
+$("stopTimer").onclick=()=>{clearInterval(timerId);timerId=null};
+$("resetTimer").onclick=()=>{clearInterval(timerId);timerId=null;remaining=40;drawTimer()};
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-meu-treino.json";a.click();URL.revokeObjectURL(a.href)};
+$("importData").onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!obj.sessions||!obj.weights)throw Error();data=obj;save();renderAll();alert("Backup importado.")}catch{alert("Não foi possível importar esse arquivo.")}e.target.value=""};
+
+// Planejador de hidratação: horários espaçados, com redistribuição gradual do restante.
+function waterState(){if(!data.water)data.water={};return data.water}
+function todayWater(){let w=waterState(),d=dateKey();if(w.date!==d){w.date=d;w.done=[];save()}return w}
+function timeToMinutes(t){let [h,m]=t.split(":").map(Number);return h*60+m}
+function minutesToTime(n){n=(n+1440)%1440;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function buildWaterPlan(startOverride=null){
+ let target=Math.max(500,Math.min(6000,Number($("waterTarget").value)||3100));
+ let wake=$("wakeTime").value||"07:00",sleep=$("sleepTime").value||"23:00";
+ let a=startOverride===null?timeToMinutes(wake):startOverride;
+ let b=timeToMinutes(sleep);if(b<=a)b+=1440;
+ let remaining=target-todayWater().done.reduce((s,x)=>s+x.amount,0);
+ if(remaining<=0){waterPlan=[];renderWater();return}
+ let slots=Math.max(1,Math.ceil(remaining/500));
+ let span=Math.max(60,b-a),now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+ if(startOverride!==null){a=Math.max(a,nowM);if(a>=b)a=nowM}
+ waterPlan=[];
+ for(let i=0;i<slots;i++){
+   let amount=i===slots-1?remaining-500*(slots-1):500;
+   let minute=Math.round(a+(span*(i+1)/(slots+1)));
+   waterPlan.push({time:minutesToTime(minute),amount});
+ }
+ waterState().target=target;waterState().wake=wake;waterState().sleep=sleep;save();renderWater();
+}
+function renderWater(){
+ let w=todayWater(),target=Number($("waterTarget").value)||w.target||3100;
+ let consumed=w.done.reduce((s,x)=>s+x.amount,0);
+ $("waterTotal").textContent=consumed.toLocaleString("pt-BR")+" ml / "+target.toLocaleString("pt-BR")+" ml";
+ $("waterBar").style.width=Math.min(100,consumed/target*100)+"%";
+ $("waterHint").textContent=consumed>=target?"Meta configurada atingida. Não precisa beber além da sua sede.":"Marque cada porção quando beber. Se perder um horário, recalcule o restante sem compensar tudo de uma vez.";
+ $("waterSchedule").innerHTML=waterPlan.length?waterPlan.map((s,i)=>{let done=w.done.some(x=>x.id===i);return `<div class="water-slot ${done?"done":""}"><div><strong>${s.time} · ${s.amount} ml</strong><small>${done?"Concluído":"Lembrete planejado"}</small></div><button class="${done?"secondary":"primary"}" data-water="${i}" ${done?"disabled":""}>${done?"Feito":"Marcar"}</button></div>`}).join(""):'<p class="note">Nenhum horário pendente para hoje.</p>';
+ $("waterSchedule").querySelectorAll("[data-water]").forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.water);w.done.push({id:i,amount:waterPlan[i].amount,time:waterPlan[i].time});save();renderWater()});
+}
+function clearWaterAlarms(){waterAlarmTimers.forEach(clearTimeout);waterAlarmTimers=[]}
+function scheduleWaterAlarms(){
+ clearWaterAlarms();
+ if(!("Notification" in window)||Notification.permission!=="granted"){ $("alertStatus").textContent="Permita notificações para ativar os avisos.";return}
+ let w=todayWater();
+ waterPlan.forEach((s,i)=>{
+  if(w.done.some(x=>x.id===i))return;
+  let [h,m]=s.time.split(":").map(Number),when=new Date();when.setHours(h,m,0,0);
+  if(when<=new Date())return;
+  let timer=setTimeout(()=>{if(Notification.permission==="granted")new Notification("Hora de beber água",{body:`Lembrete: ${s.amount} ml. Beba com calma, conforme sua orientação.`});if(navigator.vibrate)navigator.vibrate([150,100,150])},when-Date.now());
+  waterAlarmTimers.push(timer);
+ });
+ $("alertStatus").textContent="Avisos programados enquanto o aplicativo permanecer ativo.";
+}
+$("makeWaterPlan").onclick=()=>{buildWaterPlan();scheduleWaterAlarms()};
+$("enableAlerts").onclick=async()=>{if(!("Notification" in window)){alert("Este navegador não oferece notificações.");return}let perm=await Notification.requestPermission();$("alertStatus").textContent=perm==="granted"?"Notificações permitidas. Monte os horários para programar os avisos.":"Permissão de notificações não concedida.";if(perm==="granted")scheduleWaterAlarms()};
+$("catchUpWater").onclick=()=>{let now=new Date().getHours()*60+new Date().getMinutes();buildWaterPlan(now);scheduleWaterAlarms()};
+$("resetWater").onclick=()=>{if(confirm("Apagar as marcações de água de hoje?")){todayWater().done=[];save();buildWaterPlan();scheduleWaterAlarms()}};
+
+function renderAll(){renderHome();renderWorkout();renderHistory();renderWeights()}
+renderAll();
+let savedWater=waterState();if(savedWater.target)$("waterTarget").value=savedWater.target;if(savedWater.wake)$("wakeTime").value=savedWater.wake;if(savedWater.sleep)$("sleepTime").value=savedWater.sleep;
+buildWaterPlan(); 
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>

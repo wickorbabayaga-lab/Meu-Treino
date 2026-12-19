@@ -1,0 +1,18 @@
+MEU TREINO — versão pessoal atualizada
+
+Inclui treinos A/B, marcação de exercícios, cargas, cronômetro, histórico,
+registro de peso, backup e planejador de hidratação com horários ajustáveis,
+redistribuição gradual do volume restante e notificações enquanto o app está ativo.
+
+Instalação:
+1. Extraia os arquivos.
+2. Hospede a pasta em HTTPS (por exemplo, GitHub Pages).
+3. Abra o endereço no Chrome Android e escolha Instalar app / Adicionar à tela inicial.
+4. Abra uma vez conectado; depois os arquivos ficam disponíveis offline.
+
+Importante: notificações web não são alarmes garantidos com o app fechado.
+O volume de água padrão é uma estimativa editável, não uma prescrição médica.
+Confirme sua meta diária com sua nutricionista. Não force ingestão nem compense
+horários perdidos bebendo grandes volumes de uma vez.
+
+Os registros ficam no armazenamento local do navegador. Exporte backups regularmente.
